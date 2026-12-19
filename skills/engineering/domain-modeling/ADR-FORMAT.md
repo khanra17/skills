@@ -1,8 +1,8 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+System-wide ADRs live in the root `docs/adr/`; context-scoped decisions live in the relevant context's `docs/adr/`. Each directory uses sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
-Create the `docs/adr/` directory lazily: only when the first ADR is needed.
+Create an ADR directory lazily: only when its first ADR is needed.
 
 ## Template
 
@@ -23,11 +23,11 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## When a decision changes
 
-The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. Each subject has one ADR, and no ADR overrides another. When the code moves on from an ADR, rewrite that ADR in place so it states the current decision, and list the old approach in its Considered Options ("we did this, and dropped it, because..."). Git keeps the earlier text, and the number and path stay the same, so links to the ADR keep working. Write a new ADR only for a new decision. Also delete any ADR that fails the bar below.
 
 ## Numbering
 
-Scan `docs/adr/` for the highest existing number and increment by one.
+Scan the ADR directory you are writing to for the highest existing number and increment by one.
 
 ## When to offer an ADR
 
