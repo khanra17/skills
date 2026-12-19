@@ -13,6 +13,30 @@ Don't mock:
 - Internal collaborators
 - Anything you control
 
+## Prefer a fake to a mock
+
+A **fake** is a small working implementation of the boundary. A **mock** is a script of expected calls. A fake lets the test assert on outcomes; a mock pulls the test toward asserting on calls, which couples it to the implementation. For a database or the file system, try the real thing first: a local test instance, an in-memory equivalent, or a temporary directory.
+
+```typescript
+// Fake: behaves like the real thing, in memory
+function fakePaymentClient() {
+  const charges: number[] = [];
+  return {
+    charge: async (amount: number) => {
+      charges.push(amount);
+      return { status: "succeeded" };
+    },
+    charges,
+  };
+}
+
+test("checkout charges the cart total", async () => {
+  const payments = fakePaymentClient();
+  await checkout(cartWorth(40), payments);
+  expect(payments.charges).toEqual([40]);
+});
+```
+
 ## Designing for Mockability
 
 At system boundaries, design interfaces that are easy to mock:
