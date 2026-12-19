@@ -1,0 +1,27 @@
+# Removes an issue's state label when the issue closes.
+# Category labels (bug, enhancement, spec, wayfinder:*) stay.
+name: Clear state labels
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  clear:
+    # A skipped job uses no Actions minutes.
+    if: >-
+      contains(github.event.issue.labels.*.name, 'question') ||
+      contains(github.event.issue.labels.*.name, 'ready-for-implementation')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - if: contains(github.event.issue.labels.*.name, 'question')
+        run: gh issue edit "$ISSUE" --remove-label question
+      - if: contains(github.event.issue.labels.*.name, 'ready-for-implementation')
+        run: gh issue edit "$ISSUE" --remove-label ready-for-implementation
