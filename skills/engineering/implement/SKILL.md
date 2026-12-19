@@ -12,6 +12,8 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, commit your work to the current branch.
+Once done, finish the ticket, if there is one, the way `docs/agents/issue-tracker.md` describes: the ticket gets its verified criteria ticked and its text brought in line with what was built (don't reword an acceptance criterion to fit the change: one it doesn't meet stays unticked).
 
-Then call the Skill tool with "code-review" to review all commits made in this session. Commit any fixes on top.
+Call the Skill tool with "git-commit" to commit your work to the current branch. On GitHub this commit carries the closing footer, and on a local tracker it includes the ticket file marked done. A criterion left unticked keeps the ticket open: commit without the closing footer, or without marking the ticket file done, and name the criterion.
+
+Then call the Skill tool with "code-review" to review all commits made in this session. If the review finds issues to fix, fix them, re-run affected tests and typechecks, and call the Skill tool with "git-commit" to commit the fixes on top.
