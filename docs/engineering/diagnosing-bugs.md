@@ -54,6 +54,8 @@ The phases are gates, not a checklist. The agent cannot enter a phase until a sp
 
 Phase 5 has one exception. The agent writes the regression test before the fix, but only if a **correct seam** exists for it: one where the test exercises the real bug pattern as it occurs at the call site. Where the only available seam is too shallow, the skill tells the agent to say so instead of writing a test that gives false confidence. The missing seam is itself a finding, and the agent records it instead of hiding it.
 
+Two rules keep the fix honest. It goes where the state first went wrong, not where the error showed up, so a null check, a retry, or a swallowed error counts as the fix only when the state it handles is legitimate. And when two fixes built on the same assumption both fail, the agent writes that assumption down and tests it before it tries a third.
+
 ## Common questions
 
 **It fires on quick questions where I just wanted a direct answer.**
@@ -85,6 +87,7 @@ v1.0.0 renamed it to `/diagnosing-bugs`. The old name no longer exists. Anything
 - It shows you a ranked list of 3–5 hypotheses, each with a prediction you could falsify, before it tests any of them.
 - Every debug log it adds carries a tag like `[DEBUG-a4f2]`, and a grep for that tag comes back empty when it declares done.
 - The commit or PR message names which hypothesis was right.
+- The fix changes the code that produced the bad state. If it is a guard, the agent can say why that state is legitimate.
 - When it cannot lock the bug down with a test, it says so instead of writing a shallow one.
 
 ## Where it fits

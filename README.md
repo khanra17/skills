@@ -4,7 +4,7 @@
 
 The agent skills I use every day to do real engineering, not vibe coding.
 
-Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills), customized by khanra17. See [LICENSE](./LICENSE) for the MIT terms and copyright notices.
+Adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills), customized by khanra17. Some ideas in the engineering skills come from Lauren Tan's talks and her [pstack](https://github.com/cursor/plugins/tree/main/pstack), rewritten for this workflow. See [LICENSE](./LICENSE) for the MIT terms and copyright notices.
 
 Developing real applications is hard. Approaches like GSD, BMAD, and Spec-Kit try to help by owning the process. In doing so they take away your control, and a bug in the process becomes hard to fix.
 
@@ -76,7 +76,7 @@ flowchart TB
         direction TB
         tdd["<b>/tdd</b><br/>red, green, repeat"]:::skill --> commit["<b>/git-commit</b><br/>with Closes #N"]:::skill
         commit --> review["<b>/code-review</b><br/>standards and spec"]:::skill
-        review --> fin["commit any fixes<br/>on top"]:::step
+        review --> fin["commit any fixes,<br/>then show the proof"]:::step
     end
 
     impl --> done([Ticket closes when<br/>the commit lands]):::finish

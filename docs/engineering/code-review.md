@@ -37,13 +37,17 @@ Step 1 depends on the tracker doc, which [setup-khanra17-skills](./setup-khanra1
 | | Standards | Spec |
 | --- | --- | --- |
 | Question | Is it built right? | Is it the right thing? |
-| Reads | The repo's documented standards, plus the smell baseline | The originating issue or spec |
-| Reports | Documented breaches (can be hard), and smells (always judgement calls) | Missing or partial requirements, scope creep, requirements implemented wrongly |
-| Every finding cites | The standards file and the rule, or the named smell plus the hunk | The line of the spec |
+| Reads | The repo's documented standards, plus the smell baseline and two truth checks | The originating issue or spec |
+| Reports | Documented breaches (can be hard), smells (always judgement calls), and tests or text the change made untrue (always hard) | Missing or partial requirements, scope creep, requirements implemented wrongly |
+| Every finding cites | The standards file and the rule, the named smell plus its `file:line`, or the proof that a test or sentence is no longer true | The line of the spec |
 
 This design exists to avoid a generic review skill that does not know your standards. Such a skill flags what is deliberate in your codebase and misses the invariants your codebase depends on. So the repo's own documentation is the primary source on the Standards axis, and **the repo always overrides**.
 
-The **smell baseline** sits under the repo's standards. It is twelve code smells from chapter 3 of Fowler's _Refactoring_: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest. Each is a labelled heuristic ("possible Feature Envy"), never a hard violation. Each states what the smell is and how to fix it, so a finding comes with a fix attached rather than only a complaint. Both axes skip anything your linter already enforces.
+The **smell baseline** sits under the repo's standards. It is thirteen code smells from chapter 3 of Fowler's _Refactoring_: Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest, Comments. Each is a labelled heuristic ("possible Feature Envy"), never a hard violation. Each states what the smell is and how to fix it, so a finding comes with a fix attached rather than only a complaint. Both axes skip anything your linter already enforces.
+
+The Comments smell is there because every comment is one more line for you to read, and one more that can become false. It flags a comment that repeats the code, tells its history, or records who asked for something. It keeps one that gives a reason the code can't show.
+
+The **truth checks** look for what the change broke without failing anything. A masked test stays green when the behaviour it names breaks, usually because the change added a second way to reach the same result. False text is a comment, doc or test name that no longer matches the code. Both are easy to miss, because the test or comment was right before the change and often sits in a file the diff doesn't touch.
 
 ## Common questions
 
@@ -67,7 +71,7 @@ Both work, and the skill does not decide for you. Per-ticket keeps each diff sma
 
 **Can I trust the findings?**
 
-Not without checking. Sub-agent output is a hypothesis, not evidence. One team reported a dozen breaking changes that prose-based reviews had missed. The skill combines the two reports as they are, or lightly cleaned. It does not re-verify each claim against the files, so a finding can cite the wrong location or overstate an impact. Read the citation on each finding before you act on it. The skill requires every finding to carry a citation (a standards rule, a smell plus its hunk, or a spec line), and that is what makes the findings checkable.
+Not without checking. Sub-agent output is a hypothesis, not evidence. One team reported a dozen breaking changes that prose-based reviews had missed. The skill combines the two reports as they are, or lightly cleaned. It does not re-verify each claim against the files, so a finding can cite the wrong location or overstate an impact. Read the citation on each finding before you act on it. The skill requires every finding to carry a citation (a standards rule, a smell plus its `file:line`, or a spec line), and that is what makes the findings checkable. When [implement](./implement.md) runs the review, it reproduces a finding that says the code behaves wrongly before it fixes it, and reports the ones it can't reproduce.
 
 **Why does it find new problems every single time I run it?**
 
@@ -81,7 +85,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 
 - It refuses to start on a bad ref or an empty diff, before any sub-agent is spawned.
 - The report arrives as two separate blocks under `## Standards` and `## Spec`, not one merged list.
-- Every Standards finding names either a rule in one of your repo's files or one of the twelve smells, with the hunk quoted; every Spec finding quotes a line of the spec.
+- Every Standards finding names a rule in one of your repo's files, one of the thirteen smells with its `file:line`, or a masked test or false sentence with its proof; every Spec finding quotes a line of the spec.
 - The closing summary gives a worst issue per axis and declines to pick an overall winner.
 - With no spec available, the Spec block says so instead of listing requirements it inferred from the code.
 
@@ -90,7 +94,7 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 `code-review` is the review step near the tail of the build chain: `grill-with-docs → to-spec → to-tickets → implement → code-review → retro`. It also stands alone on any branch or PR you point it at.
 
 - [implement](./implement.md) is the closest neighbour. It drives the build and calls this skill as its own closing review after committing.
-- [retro](./retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads.
+- [retro](./retro.md) comes after it and tunes it. When a session shows the review missing a class of mistake, `retro` proposes the check or the `CODING_STANDARDS.md` rule the Standards axis then reads. The same goes for a mistake you found by reading the code yourself.
 - [pr](./pr.md) writes the pull request body once the reviewed work goes up.
 - [to-spec](./to-spec.md) and [to-tickets](./to-tickets.md) produce the document the Spec axis checks against, so a vague spec makes that axis vague.
 - [improve-codebase-architecture](./improve-codebase-architecture.md) is the whole-codebase counterpart, because this skill only looks at one diff.

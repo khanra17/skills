@@ -5,7 +5,7 @@ description: "Review the changes since a fixed point (commit, branch, tag, or me
 
 Two-axis review of the changes since a fixed point the user supplies:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
+- **Standards**: does the code conform to this repo's documented coding standards, and do its tests, comments, and docs still hold true?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
@@ -52,6 +52,12 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- **Comments**: a comment that says what the code does, what it used to do, or who asked for it. → delete it, and rename or extract where the code is unclear without it. Keep one that documents a public interface or gives a reason the code can't show, such as an outside constraint or a deliberate trade-off.
+
+The Standards axis also always carries two **truth checks**. They look at what the diff has made untrue, including in files it doesn't touch. Each finding comes with its proof, so it is a hard finding:
+
+- **Masked test**: a test that stays green when the behaviour it names breaks. Older tests are the likeliest: where the diff adds a second way to reach a result, go through the existing tests that assert that result. → start the test from a state where only the named cause can give the result. *Proof:* break the behaviour, run the test, and show it still passes.
+- **False text**: a comment, doc, or test name that no longer matches the code. → correct it. *Proof:* the sentence, and the code that contradicts it.
 
 ### 4. Spawn both sub-agents in parallel
 
@@ -60,8 +66,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Standards sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
+- The list of standards-source files you found in step 3, **plus the smell baseline and truth checks from step 3** pasted in full (the sub-agent has no other access to it).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and give its `file:line`; and (c) every masked test and false text, with its proof. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, truth-check findings always are, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
 
 **Spec sub-agent prompt** should include:
 

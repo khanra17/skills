@@ -8,7 +8,7 @@ It changes the environment, not the code. Take the bug the agent shipped, the fi
 
 You invoke this by typing `/retro`, and the agent won't reach for it on its own.
 
-Reach for it at the end of a session that was harder than it should have been. For example, the agent searched too long for something, made a mistake a tool could have caught, or needed information it could not get. A smooth session has little to teach, and the findings come from the difficult ones. If you want a verdict on the code the session produced, use [code-review](./code-review.md) instead.
+Reach for it at the end of a session that was harder than it should have been. For example, you had to correct the agent, it searched too long for something, it made a mistake a tool could have caught, or it needed information it could not get. A smooth session has little to teach, and the findings come from the difficult ones. If you want a verdict on the code the session produced, use [code-review](./code-review.md) instead.
 
 ## Where the findings land
 
@@ -17,6 +17,7 @@ Each candidate belongs to one category, and the category decides where the fix g
 | What went wrong in the session | Fix it with |
 | --- | --- |
 | The agent took a long time to find a file or fact | A **navigation pointer** from a file it already reads |
+| You corrected it, or found a mistake by reading the code | The highest **level of fix** worth its cost (see below) |
 | It made a mistake a tool could have caught | An **automated check**: lint rule, type, test, pre-commit hook, CI job |
 | The reviewer missed a judgement-call mistake | A rule in `CODING_STANDARDS.md` for the reviewer agent |
 | `AGENTS.md` or `CLAUDE.md` is large | Move its steering out, into standards or checks |
@@ -26,7 +27,15 @@ Each candidate belongs to one category, and the category decides where the fix g
 
 The leading idea is that standards belong to the **reviewer**, not the implementer. The implementing agent has the most context pressure, because it explores, writes code, and debugs failures. The reviewing agent gets a diff and nothing else. So a new rule goes where there is room to apply it, which is review. It never goes in AGENTS.md, which loads into every session's context window whether it is relevant or not.
 
-Before `retro` writes any rule, it classifies the violation. A **mechanical** violation (a banned API, an import shape, a file-location rule) gets a deterministic check, because a check can fail and a sentence in a standards file can't. Only real judgement calls, which no linter can enforce, become prose. If the repo has no guardrail at all (no pre-commit hook, and no CI job that runs lint, typecheck, and tests), `retro` reports that as a finding of its own.
+Before `retro` writes any rule, it picks the highest **level of fix** worth its cost:
+
+1. **Design**: the mistake becomes impossible, for example because only one supported way is left.
+2. **Types**: the wrong code doesn't compile.
+3. **Check**: a lint rule, hook, or CI job fails, with a message that names what to use instead.
+4. **Test**: for behaviour no static check can see.
+5. **Prose**: a rule in `CODING_STANDARDS.md`.
+
+A **mechanical** mistake (a banned API, an import shape, a file-location rule) goes to level 3 or higher, because a check can fail and a sentence in a standards file can't. Only real judgement calls, which no linter can enforce, become prose. If a written rule already covered the mistake, the rule didn't work, so the fix moves up a level. A mistake that happened before ranks above a new one, and a harmless one-off can be left alone. If the repo has no guardrail at all (no pre-commit hook, and no CI job that runs lint, typecheck, and tests), `retro` reports that as a finding of its own.
 
 ## Common questions
 
@@ -61,6 +70,8 @@ The input is different. [improve-codebase-architecture](./improve-codebase-archi
 ## It's working if
 
 - Every candidate points back to a specific moment in the session, not a generic best practice.
+- Each mistake you pointed out in the session has a candidate, with its level of fix and why a higher one isn't worth it, or a reason to leave it alone.
+- A mistake that keeps coming back is near the top of the list, with its earlier cases named.
 - Repeat mistakes turn into failing checks, and your `AGENTS.md` gets shorter over time, not longer.
 - If a check already existed but was not connected, the finding is to connect it, not a proposal to build a new one.
 - The next session on the same kind of task finds what it needs faster.

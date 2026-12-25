@@ -123,9 +123,11 @@ If a correct seam exists:
 
 1. Turn the minimised repro into a failing test at that seam.
 2. Watch it fail. If you forced the red by mutating code or a fixture, `diff` against a pristine copy to prove the mutation landed before you trust it.
-3. Apply the fix.
+3. Apply the fix where the state first went wrong, not where it surfaced. A guard (a null check, a retry, a swallowed error, a clamped value) is the fix only when the state it handles is legitimate; otherwise find what produced that state.
 4. Watch it pass.
 5. Re-run the Phase 1 feedback loop against the original (un-minimised) scenario.
+
+When two fixes that rest on the same assumption both leave the loop red, write that assumption down and test it before you try a third.
 
 ## Phase 6: Cleanup
 

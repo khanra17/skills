@@ -21,7 +21,7 @@ Yes. [Setup](./setup-khanra17-skills.md) asks whether to use the standard conven
 
 **How does it decide what goes in one commit?**
 
-One commit is one change you could understand and revert by itself, with its tests and docs. Unrelated changes are split even when they share a file.
+One commit is one change you could understand and revert by itself, with its tests and docs. Unrelated changes are split even when they share a file. A mechanical change (a rename, a move, formatting, generated output) that works by itself also gets its own commit, before the change that needs it. When you read the history, you can skim that commit and spend your attention on the one that changes behaviour.
 
 **Will it touch my staging?**
 
@@ -29,12 +29,13 @@ It leaves unrelated work and your staged changes alone, and asks before rearrang
 
 **What about breaking changes and issue references?**
 
-A breaking change keeps its type's emoji, adds `!` before the colon, and explains itself in a `BREAKING CHANGE:` footer. An issue reference such as `Closes #42` goes in the footer, and a squash message carries over the references of the commits it combines.
+A breaking change keeps its type's emoji, adds `!` before the colon, and explains itself in a `BREAKING CHANGE:` footer. An issue reference such as `Closes #42` goes in the footer of the last commit, and a squash message carries over the references of the commits it combines.
 
 ## It's working if
 
 - Every `feat` in the log has ✨, every `fix` has 🐛, and so on down the mapping.
 - Each commit can be reverted without taking an unrelated change with it.
+- A large rename doesn't hide a behaviour change in the same commit.
 - Changes you had staged for something else are still staged afterwards.
 
 ## Where it fits

@@ -9,7 +9,7 @@ Read `docs/agents/git-commit.md` if present for repository overrides, scopes, an
 
 ## Commit boundaries
 
-Inspect the staged and unstaged changes against the requested scope. Plan commit groups before staging. Make each commit one independently understandable, reversible change, with its directly related tests and documentation. Split unrelated intentions even when they share a file or hunk; do not split a working change merely because it spans files.
+Inspect the staged and unstaged changes against the requested scope. Plan commit groups before staging. Make each commit one independently understandable, reversible change, with its directly related tests and documentation. Split unrelated intentions even when they share a file or hunk; do not split a working change merely because it spans files. When a mechanical change (a rename, a move, formatting, generated output) works by itself, commit it by itself, before the change that needs it, so that a reader can skim it and spend their attention on the behavior.
 
 Preserve unrelated work and the user's staging choices. Stage paths only when all their changes belong to this commit; otherwise select or split hunks. If existing staged work would enter the wrong commit, ask before rearranging it.
 
@@ -19,7 +19,7 @@ Preserve unrelated work and the user's staging choices. Stage paths only when al
 <type>(<scope>): <emoji> <description>
 ```
 
-Scope is optional and comes from the repository's own vocabulary. Write an imperative description without a trailing period; aim for a subject under 72 characters. Explain non-obvious reasons in the body. When the invoking workflow supplies an issue reference such as `Closes #42`, put it in the footer exactly as given.
+Scope is optional and comes from the repository's own vocabulary. Write an imperative description without a trailing period; aim for a subject under 72 characters. Explain non-obvious reasons in the body. When the invoking workflow supplies an issue reference such as `Closes #42`, put it in the footer exactly as given, on the last commit when there are several.
 
 **The type determines the emoji.** Use exactly one from this mapping, never a thematic alternative for the same type:
 

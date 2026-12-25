@@ -1,6 +1,6 @@
 ## What it does
 
-`tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
+`tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the anti-patterns that make a suite worthless.
 
 It writes no test at a seam you have not agreed to first. Before any test exists, it names the public boundaries it intends to test at and stops for your confirmation. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](./implement.md)) runs the session that applies them.
 
@@ -34,12 +34,14 @@ The skill rests on three terms.
 
 **Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during [to-spec](./to-spec.md): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` asks you directly.
 
-The three anti-patterns it is written to prevent:
+The anti-patterns it is written to prevent:
 
 | Anti-pattern | The tell |
 | --- | --- |
 | Implementation-coupled | The test breaks when you rename an internal function, though behaviour did not change. Mocked internal collaborators, asserted call counts, database queries used to verify instead of the interface. |
 | Tautological | The expected value is computed the way the code computes it, so the test passes by construction. Expected values have to come from somewhere else: a known-good literal, a worked example, the spec. |
+| Mock drift | A mock at a boundary returns, raises or writes something the real dependency never would, so the test passes against behaviour that doesn't exist. |
+| Vacuous | A test that something doesn't happen passes because nothing happened at all. It needs a paired case where the same setup does make it happen. |
 | Horizontal slicing | A batch of tests landed before any implementation. |
 
 Mocks are for system boundaries only: external APIs, time, randomness, sometimes the filesystem or the database. Never mock your own modules. Even at a boundary, prefer a **fake**, a small working implementation, to a mock that scripts the expected calls: a fake lets the test assert on outcomes, where a mock pulls it toward asserting on calls. For a database or the filesystem, try the real thing first: a local test instance, an in-memory equivalent, or a temporary directory.
@@ -53,6 +55,10 @@ Because the refactor step was removed and the description was not. The removal w
 **It asked me to choose a test seam and I had no idea which to pick.**
 
 This is the most-reported friction with the skill ([issue #607](https://github.com/mattpocock/skills/issues/607)). The prompt lists candidate seams by name only, with nothing about what each one catches or misses, so you are choosing between labels. There is no fix shipped yet. The practical workaround is to ask the agent for the trade-offs before answering: what does the component-level seam miss that the integration seam catches, and how much slower is it. It is also why the chain agrees seams up front in `to-spec`, where you have the whole feature in view rather than one prompt.
+
+**Why does it go back to tests that already pass?**
+
+Because a change can stop an old test from working without making it fail. Say a test proves that the sync button syncs, and you add a timer that also syncs. The old test can now pass with the button disconnected. So when a slice adds a second way to reach a result, the skill breaks the old cause, checks that the old test goes red, and restores the code.
 
 **It wrote the implementation before the test, even though the skill says red first.**
 
@@ -81,6 +87,8 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 - Test names read as capabilities ("user can checkout with valid cart"), not as internals ("checkout calls paymentService.process").
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
 - Renaming an internal function breaks nothing in the suite.
+- A test that something doesn't happen has a partner where it does.
+- When a change adds a second way to reach a result, it breaks the old cause and reruns the old tests.
 - Mocks appear only at external boundaries (the payment API, the clock) and never around your own modules, and where a fake would do the job, the test uses a fake.
 
 ## Where it fits

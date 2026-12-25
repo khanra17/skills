@@ -1,6 +1,6 @@
 ## What it does
 
-`implement` builds work that has already been decided. You point it at a ticket, a spec, or the plan you just agreed in the conversation, and it writes the code, drives [tdd](./tdd.md) at the seams, typechecks as it goes, runs [code-review](./code-review.md) at the end, and commits to the current branch.
+`implement` builds work that has already been decided. You point it at a ticket, a spec, or the plan you just agreed in the conversation, and it writes the code, drives [tdd](./tdd.md) at the seams, typechecks as it goes, commits to the current branch, and runs [code-review](./code-review.md) at the end. It finishes with the proof for each acceptance criterion, and marks anything it couldn't prove as unproven.
 
 It never reopens the plan. There is no interview, no clarifying round, no proposal of a different approach. Whatever was settled upstream is the input, and the skill's whole job is to turn that into a commit. That is what separates it from typing "build this" at a fresh agent, which often redesigns the work while it builds it.
 
@@ -30,7 +30,7 @@ If the tickets came from [to-tickets](./to-tickets.md), [setup-khanra17-skills](
 
 ## What one run does
 
-A run has seven steps, in order:
+A run has eight steps, in order:
 
 1. Read the ticket and its spec, if it has one, and work out the seams.
 2. Drive [tdd](./tdd.md) at the pre-agreed seams, one red-green slice at a time.
@@ -38,7 +38,8 @@ A run has seven steps, in order:
 4. Run the full test suite once, at the end.
 5. Finish the ticket: tick the criteria it verified and bring its text in line with what was built.
 6. Commit through [git-commit](./git-commit.md), with the footer that closes the ticket unless a criterion isn't met.
-7. Run [code-review](./code-review.md) against the starting commit, then fix any findings, re-run affected checks, and commit the fixes through [git-commit](./git-commit.md).
+7. Run [code-review](./code-review.md) against the starting commit, reproduce any finding that says the code behaves wrongly, fix what needs fixing, re-run affected checks, and commit the fixes through [git-commit](./git-commit.md).
+8. Give the proof for each acceptance criterion (the test or command it ran, and the result), or say it is unproven and why, and explain each finding or decision it leaves for you.
 
 One run covers one ticket. The tickets [to-tickets](./to-tickets.md) produces are tracer-bullet vertical slices sized to fit a single fresh context window, so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
@@ -49,6 +50,10 @@ The skill's central idea is the **seam**, the public boundary you observe behavi
 The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing inside `implement` agrees the seams. `tdd` is the skill that asks, and it refuses to write a test at an unconfirmed seam. So in practice the agreement happens either upstream in the spec, or in the first exchange of the run. If it happens nowhere, the run becomes "just write the code" and nothing warns you. Naming the seams in the spec is what stops that.
 
 ## Common questions
+
+**It left a review finding unfixed. Why?**
+
+Either the fix is your decision, or the agent couldn't make the wrong behaviour happen with a test or a run. It leaves the code alone in that case, because a fix for a bug that isn't there can break something that works. Each one it leaves says what it is, what happens if nothing changes, and what it recommends. If you know a case it missed, give it that case.
 
 **It finished, but my ticket is still open.**
 
@@ -78,6 +83,8 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 
 - The session opens by reading the ticket or spec and restating what it will build, rather than asking you what to build.
 - You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
+- A fix for a wrong-behaviour finding comes with the test or run that showed the problem first.
+- It ends with a test or command and its result for each criterion, or "unproven" and why, and you can answer each open question without opening the code.
 - Typechecks and single test files run repeatedly during the run, and the full suite runs once near the end.
 - The run reaches a commit on your current branch without you prompting it to carry on, and the ticket ends with its verified criteria ticked and a closing footer on the commit, or marked `done` locally.
 - The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.
